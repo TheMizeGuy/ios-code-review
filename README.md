@@ -1,7 +1,7 @@
 # ios-code-review
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Plugin Version](https://img.shields.io/badge/version-0.3.11-blue.svg)](https://github.com/TheMizeGuy/ios-code-review/releases)
+[![Plugin Version](https://img.shields.io/badge/version-0.3.12-blue.svg)](https://github.com/TheMizeGuy/ios-code-review/releases)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2.svg)](https://claude.com/claude-code)
 [![Model](https://img.shields.io/badge/model-session--model-orange.svg)](https://www.anthropic.com/claude)
 [![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS%20%7C%20watchOS%20%7C%20tvOS%20%7C%20visionOS-lightgrey.svg)](https://developer.apple.com)
@@ -52,7 +52,7 @@ After restart, verify with `claude plugin list` and look for `ios-senior-review@
 | `/ios-code-review:review-ios all --mode submission` | Whole project, App Review Simulation only |
 | `/ios-code-review:review-ios all --mode engineering` | Whole project, Senior Engineering Review only |
 | `/ios-code-review:review-ios staged` | Only staged changes |
-| `/ios-code-review:review-ios pr` | Diff vs the default branch (main/master, local or origin; stops and asks if none exists) |
+| `/ios-code-review:review-ios pr` | Diff vs the default branch (main/master, origin before local; stops and asks if none exists) |
 | `/ios-code-review:review-ios MyApp/Auth/` | All Swift files in `MyApp/Auth/` |
 | `/ios-code-review:review-ios MyApp/Auth/LoginView.swift` | Single file |
 

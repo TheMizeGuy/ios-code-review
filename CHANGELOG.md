@@ -5,6 +5,12 @@ All notable changes to this repository will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.12 -- 2026-12-21
+
+Adaptation of the private 0.3.12.
+
+- `pr` scope tries `origin/main` and `origin/master` before the local `main` and `master`. A local default branch is often far behind the remote, and diffing against it pulled hundreds of unrelated files into the review.
+
 ## 0.3.11 -- 2026-11-09
 
 Adaptation of the private 0.3.11: an audit of every prompt file against Anthropic's migration guidance for the newest Claude models, which read instructions closely and apply them as written.
