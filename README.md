@@ -1,7 +1,7 @@
 # ios-code-review
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Plugin Version](https://img.shields.io/badge/version-0.3.12-blue.svg)](https://github.com/TheMizeGuy/ios-code-review/releases)
+[![Plugin Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](https://github.com/TheMizeGuy/ios-code-review/releases)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-8A2BE2.svg)](https://claude.com/claude-code)
 [![Model](https://img.shields.io/badge/model-session--model-orange.svg)](https://www.anthropic.com/claude)
 [![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS%20%7C%20watchOS%20%7C%20tvOS%20%7C%20visionOS-lightgrey.svg)](https://developer.apple.com)
@@ -13,7 +13,7 @@ Two dispatch modes:
 - **Standard** (default) — single `senior-ios-reviewer` agent. Typically 15-25 min. Best for diffs, features, or codebases under ~80 Swift files.
 - **Team** (requires the exact phrase "ios team review" or `--team`) — the orchestrator acts as team lead per the `ios-team-lead` manual: maps the codebase, partitions it into 4-10 non-overlapping scopes, dispatches `senior-ios-reviewer` sub-agents in one parallel wave, adds a dedicated runtime-verification agent and a mandatory seam review at the partition boundaries, and consolidates findings into one unified report with single submission + engineering verdicts. Typically 45 min or more (a parallel wave of reviewers, each about as long as a standard review, then the runtime pass and consolidation). Best for whole-project audits, multi-target apps, and pre-submission reviews (30+ Swift files; 100+ is the sweet spot).
 
-The reviewer is a fresh-context subagent with strict **read-only** tool access. Findings come back evidence-tagged with specific guideline numbers, concrete Swift rewrites, and citations. The orchestrator presents the report and asks which findings to apply — nothing is auto-fixed without your explicit selection.
+The reviewer is a fresh-context subagent with strict **read-only** tool access. Findings come back with a rejection-risk tag, a P0-P3 defect grade, their evidence class, the guideline number for App Review findings, and a concrete Swift rewrite. A finding that rests on an Apple rule or API contract names the source behind it. The orchestrator presents the report and asks which findings to apply — nothing is auto-fixed without your explicit selection.
 
 > **Note — this repo previously shipped a standalone skill (`SKILL.md`).** That skill was replaced on 2026-04-14 with a proper plugin containing an orchestrator skill and a dedicated subagent. The plugin is a strict upgrade: fresh-context reviewer, no model pin, read-only tool access. Old `SKILL.md` consumers should switch to the plugin via the install instructions below.
 
@@ -80,8 +80,8 @@ A concrete run of the default flow, from install to applied fix:
 1. **Install** — follow [Installation](#installation) above, then restart Claude Code.
 2. **Invoke** — inside a Swift project, run `/ios-code-review:review-ios all` (or just ask "review my iOS app before I submit").
 3. **What happens** — the skill resolves scope to the whole project, gathers `Info.plist`/entitlements/privacy-manifest/build-settings context in parallel, then dispatches the `senior-ios-reviewer` agent with that context baked into a self-contained prompt. The agent reads every file in scope, reads the `references/dimensions/` check tables for the dimensions in play, runs `swiftlint`/`periphery`/`xcodebuild analyze` if installed, drives a simulator pass if one is available, and returns its full report.
-4. **Output shape** — the orchestrator displays the report verbatim: a header (scope, modes run, tooling results, dimension files read, finding counts), a Submission Readiness table and an Engineering Quality table, the numbered findings themselves (tag, evidence class, file:line, current code, suggested fix, citation), both verdicts, and recommended next steps.
-5. **Apply findings** — the orchestrator then asks which findings to apply (e.g., "all [R] and [R?]", "finding 3 and 7", or "skip"). Nothing is changed until you say so.
+4. **Output shape** — the orchestrator displays the report verbatim: a header (scope, modes run, tooling results, dimension files read, finding counts), a Submission Readiness table and an Engineering Quality table, the numbered findings themselves (tag, grade, evidence class, file:line, current code, suggested fix), at most two lines on what was checked and held, both verdicts, and recommended next steps.
+5. **Apply findings** — the orchestrator then asks which findings to apply (e.g., "all [R] and [R?]", "all P0 and P1", "finding 3 and 7", or "skip"). Nothing is changed until you say so.
 6. **Verify** — after applying fixes, ask it to re-run the review on the same scope, or run `swiftlint`/`xcodebuild build` yourself to confirm nothing regressed.
 
 Team mode follows the same install → invoke → output → apply → verify shape; the difference is Step 3 (map → partition → show the plan → run the build-backed tooling once → dispatch a wave of reviewers → runtime pass → seam review → consolidate) and a richer Step 4 output (partition table, per-agent attribution, seam findings, pattern findings).
@@ -97,7 +97,7 @@ Team mode follows the same install → invoke → output → apply → verify sh
 | All findings are `[R?]` instead of `[R]` | No RUNTIME/ASC evidence source was available (no simulator, no App Store Connect artifacts) | Provide a bootable simulator and/or ASC metadata in the dispatch context; `[R]` is reserved for `SOURCE`/`BUILD` evidence on purpose — this is not a bug |
 | Report says "RUNTIME checks unverified" | No simulator was available, or `xcodebuild` hit its first-run license prompt | Run `sudo xcodebuild -runFirstLaunch` once locally, confirm a simulator exists with `xcrun simctl list devices available`, then re-run |
 | A launch-path finding stays `[R?]` after the simulator pass | By design: that crash class launched cleanly on the Simulator in every recorded case | Launch a Release build on a physical device running the oldest iOS your users run, cold and with restored state |
-| Findings don't cite any local documentation | No local knowledge-base path was given in the dispatch prompt | Pass the path to your own notes/vault directory in the prompt — the reviewer will read and cite it alongside the built-in Apple sources; without one, findings still cite Apple guidelines and `references/dimensions/` |
+| Findings don't cite any local documentation | No local knowledge-base path was given in the dispatch prompt, or the findings rest on your code alone and need no citation | Pass the path to your own notes/vault directory in the prompt: the reviewer reads it alongside the built-in Apple sources and cites it where a finding rests on it |
 | Report never appears, only a short pointer message | The report was oversized, so the reviewer wrote it to the file named in that message | Open that path — final chat messages truncate around 60KB |
 | A review or a team scope is reported as not completed or declined | The reviewer ended without a report, was stopped on purpose, or a safeguard declined the request. The orchestrator retries once (never after a deliberate stop), then reviews the scope itself, or, after a declined request, reports it as not reviewed | Re-run the review on the same scope when you want another attempt |
 | Nothing visible after "Dispatching senior-ios-reviewer" | Subagents run in the background; the orchestrator is re-invoked only when the reviewer completes (typically 15-25 min in standard mode) | Wait for the completion notification. If the session was interrupted, re-run the review on the same scope |
@@ -109,7 +109,7 @@ Team mode follows the same install → invoke → output → apply → verify sh
 
 | # | Dimension | Examples |
 |---|---|---|
-| 1 | App Store Rejection Risk | Top 10 rejection causes with frequencies (Guidelines 1-5), device Release launch for launch-path changes, current SDK/toolchain gate, age-rating questionnaire, Sign in with Apple, UIWebView, IAP + StoreKit 2 lifecycle, AI data-sharing disclosure (5.1.2(i)), UGC/anonymous chat (1.2), Live Activities anti-spam (4.5.3), 4.3(b) saturated categories, EU DMA |
+| 1 | App Store Rejection Risk | Top 10 rejection causes with frequencies (Guidelines 1-5), device-only launch crashes, current SDK/toolchain gate, age-rating questionnaire, Sign in with Apple, UIWebView, IAP + StoreKit 2 lifecycle, AI data-sharing disclosure (5.1.2(i)), UGC/anonymous chat (1.2), Live Activities anti-spam (4.5.3), 4.3(b) saturated categories, EU DMA |
 | 2 | Privacy & Data Protection | Privacy manifest + full Required Reason API code table (incl. the App-Group `1C8F.1` gotcha), ATT timing/UX, purpose strings, tracking domains, third-party SDK manifests, policy-vs-wire drift check, account deletion, GDPR/CCPA |
 | 3 | Entitlements & Info.plist | Entitlement-to-feature fit, export compliance (`ITSAppUsesNonExemptEncryption`), code-signing diagnostics (ITMS-90034/90046), arm64/binary-size upload gates, `UIBackgroundModes`, `CFBundleURLTypes`, scene manifest |
 | 4 | Security | Keychain, ATS, certificate pinning, screenshot protection, OSLog `.private`, biometric auth, hardcoded secrets |
@@ -120,14 +120,14 @@ Team mode follows the same install → invoke → output → apply → verify sh
 |---|---|---|
 | 5 | Human Interface Guidelines | NavigationStack, Liquid Glass adoption + legibility (iOS 26), semantic colors, SF Symbols, alerts, layout direction, app icon (dark + tinted variants, Icon Composer), launch screen, localization |
 | 6 | Accessibility | VoiceOver (incl. `.onTapGesture` invisibility, `.combine` swallowing interactive children), Dynamic Type, contrast, touch targets, Reduce Motion, Voice Control, `performAccessibilityAudit` integrity, Accessibility Nutrition Labels, WCAG 2.1 AA + 2.2 |
-| 7 | SwiftUI / UIKit Patterns | `@Observable`, `NavigationStack`, `.task {}`, `LazyVStack`, `#Preview`, `UIViewRepresentable` cleanup, launch-path view type size and depth (the device-only stack-exhaustion launch crash) |
+| 7 | SwiftUI / UIKit Patterns | `@Observable`, views that must update but are skipped, `NavigationStack`, `.task {}`, `LazyVStack`, `#Preview`, `UIViewRepresentable` cleanup, launch-path view type size and depth (the device-only stack-exhaustion launch crash) |
 | 8 | Deep Linking & Extensions | Universal links, AASA, `.onOpenURL`, App Clip budget, NSE, widgets, share/action extensions |
 
 ### Tier 3 — Engineering Quality (does not affect submission verdict)
 
 | # | Dimension | Examples |
 |---|---|---|
-| 9 | Swift Language Quality | API design, no force-unwraps, error handling, value vs reference, access control, deprecated APIs |
+| 9 | Swift Language Quality | API design, no force-unwraps, error handling, value vs reference, deprecated APIs, changed test expectations |
 | 10 | Concurrency Safety | `@MainActor`, `Sendable`, structured concurrency, cancellation, Swift 6 language mode / `SWIFT_STRICT_CONCURRENCY`, TSan (scheme-level) |
 | 11 | Performance & Memory | Launch time, retain cycles, view perf, image handling, BGTaskScheduler, app size |
 
@@ -147,37 +147,49 @@ Every finding states its evidence basis. The agent will **not** issue `[R]` (rej
 | `BUILD` | Requires compiled artifact (entitlement signing, binary scan, app size, SDK version gate) |
 | `SERVER` | Requires external system (AASA validation, push payload, backend) |
 | `ASC` | Requires App Store Connect data (privacy labels, age rating, screenshots, metadata) |
-| `RUNTIME` | Requires device/simulator (crashes, safe areas, contrast, haptics, Dynamic Type layout) — marked `RUNTIME (verified)` when the reviewer reproduced it on the simulator; the launch-path stack-exhaustion crash has only reproduced on physical devices, so a simulator pass never clears it (it stays `[R?]` "needs device Release launch") |
+| `RUNTIME` | Requires device/simulator (crashes, safe areas, contrast, haptics, Dynamic Type layout) — marked `RUNTIME (verified)` when the reviewer reproduced it on the simulator; a simulator pass never clears the launch-path stack-exhaustion crash, which shows on physical devices |
 
-## Severity levels
+## Severity: tag and grade
+
+The tag says what Apple is likely to do:
 
 | Tag | Meaning |
 |---|---|
-| `[R]` | REJECTION — Will cause App Store rejection. Must fix. SOURCE/BUILD evidence only. |
-| `[R?]` | LIKELY REJECTION — Probable rejection but needs verification (RUNTIME or ASC). |
-| `[W]` | WARNING — Significant quality risk or likely reviewer flag. |
-| `[~]` | RECOMMENDATION — Best practice gap. Improves quality. |
-| `[+]` | PRAISE — Well-implemented pattern worth highlighting. |
+| `[R]` | REJECTION: will cause App Store rejection. Must fix. SOURCE/BUILD evidence only. |
+| `[R?]` | LIKELY REJECTION: probable rejection that needs verification, or was reproduced at RUNTIME (verified). |
+| `[W]` | WARNING: a likely reviewer flag, or any P0-P2 defect without a higher tag. |
+| `[~]` | RECOMMENDATION: an improvement; nothing graded above P3. |
+
+The grade says what the defect does to the people using the app:
+
+| Grade | Meaning |
+|---|---|
+| P0 | Crash, data loss, privacy or security breach, broken build |
+| P1 | A break or regression a person reaches on a realistic path |
+| P2 | A real defect on a narrow path |
+| P3 | Polish or a test gap |
+| none | No failing path was traced (metadata, a disclosure, an unverified risk) |
 
 ## Verdicts
 
-The agent produces **two independent verdicts**:
+The agent produces **two independent verdicts**, and each names the findings that set it. A check nobody ran holds neither.
 
-**Submission Verdict:**
-- **READY** — 0 `[R]`, 0 `[R?]`, 0-2 `[W]`
-- **LIKELY READY** — 0 `[R]`, 1-2 `[R?]`, 0-2 `[W]`
-- **FIX BEFORE SUBMITTING** — 0 `[R]`, 3+ `[W]` or 3+ `[R?]`
-- **WILL BE REJECTED** — 1+ `[R]` confirmed from `SOURCE`/`BUILD`
-- An open launch-path `[R?]` (Dimension 1, "needs device Release launch") caps the verdict at **FIX BEFORE SUBMITTING** on its own and is Recommended next step 1. Uploading without that launch is the developer's explicit decision for that one build, never a LIKELY READY.
+**Submission Verdict** (rejection risk, Dimensions 1-8):
+- **READY**: 0 `[R]`, 0 `[R?]`, 0-2 `[W]`
+- **LIKELY READY**: 0 `[R]`, 1-2 `[R?]`, 0-2 `[W]`
+- **FIX BEFORE SUBMITTING**: 0 `[R]`, 3+ `[W]` or 3+ `[R?]`, or an open launch-path `[R?]`
+- **WILL BE REJECTED**: 1+ `[R]` confirmed from `SOURCE`/`BUILD`
 
-**Engineering Verdict:**
-- **STRONG** — 0-2 `[W]`, good `[+]` coverage
-- **ACCEPTABLE** — 3-5 `[W]`, no critical patterns
-- **NEEDS WORK** — 6+ `[W]` or fundamental patterns missing
+A launch-path `[R?]` is filed only when the change adds or hides a launch-stack cost the reviewer can name: a wrapper, observer or modifier at or above the scene root or the first screen's root, even with a green guard; a red guard, a raised guard budget, or a type dropped from what the guard measures; or growth inside a launch-path body, helper views included, unless a measuring guard that covers it is green. It holds an App Review submission until a Release build launches on a physical device, and never holds a TestFlight upload.
 
-An app can be `READY` for submission AND `NEEDS WORK` for engineering — those are different concerns and the agent keeps them separate on purpose. Tier 3-4 findings never affect the submission verdict.
+**Engineering Verdict** (the worst defect grade in any dimension):
+- **STRONG**: P3 only, or nothing
+- **ACCEPTABLE**: at least one P2, no P0 or P1
+- **NEEDS WORK**: any P0 or P1
 
-**Team-mode aggregation:** `[R]` and `[R?]` are absolute (rejection risks don't dilute with project size). `[W]` thresholds apply to a per-100-files normalized count above 100 files, and pattern findings (the same issue across many files) count once — so ten independently-clean scopes can't sum their way into a failing verdict on scattered one-off warnings. Each verdict normalizes its own `[W]` count (submission from Tiers 1-2, engineering from Tiers 3-4), so engineering warnings never move the submission verdict. The report shows both raw totals and both normalized figures.
+An app can be `READY` for submission and `NEEDS WORK` for engineering: those are different concerns, and the agent keeps them separate on purpose. Tier 3-4 findings never affect the submission verdict.
+
+**Whole-project and team reviews** weigh P2 by density, because some P2 is certain at that size: with no P0 or P1, 0-2 is STRONG and 3-5 ACCEPTABLE; 6 or more, or a fundamental pattern missing project-wide, is NEEDS WORK. Above 100 files the P2 count is normalized per 100 files; team mode does the same with the `[W]` count behind the submission verdict and counts a pattern finding (the same issue across many files) once. `[R]`, `[R?]`, P0 and P1 count in full at any size. Team reports show the raw and the normalized figures.
 
 ## Components
 
@@ -207,9 +219,9 @@ It does **not** have `Edit`, `Write`, or `Agent` access (scratch files outside y
 The plugin works fine with just the built-in tools, but the review gets stronger with:
 
 - **[XcodeBuildMCP](https://xcodebuildmcp.com)** — enables the full simulator runtime-verification pass (build/run/test/screenshot/snapshot). Without it the agent falls back to `xcodebuild`/`xcrun simctl` via Bash, or static-only review.
-- **A local iOS knowledge base** — any directory of reference docs (Obsidian vault, markdown repo, WWDC notes). Tell the agent where it is in the dispatch prompt and it will read + cite relevant files alongside the canonical Apple sources.
+- **A local iOS knowledge base** — any directory of reference docs (Obsidian vault, markdown repo, WWDC notes). Tell the agent where it is in the dispatch prompt and it will read the relevant files alongside the canonical Apple sources and cite one where a finding rests on it.
 
-Neither is required — the plugin's own `references/dimensions/` files plus the reviewer's built-in Apple-source citations cover every dimension on their own.
+Neither is required — the plugin's own `references/dimensions/` files plus the reviewer's built-in list of Apple sources cover every dimension on their own.
 
 ## Why a plugin instead of a skill?
 

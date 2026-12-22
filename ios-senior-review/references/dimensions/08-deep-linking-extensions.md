@@ -1,7 +1,5 @@
 # Dimension 8: Deep Linking & Extensions
 
-Tier 2 — High-Yield Static Quality. Improves quality and reduces reviewer flags but rarely causes outright rejection by itself. Feeds the Submission Readiness table.
-
 | Check | Expected | Evidence |
 |---|---|---|
 | Universal links | Associated Domains entitlement present; AASA hosted at `/.well-known/apple-app-site-association` over HTTPS with no redirects | `SOURCE` + `SERVER` |

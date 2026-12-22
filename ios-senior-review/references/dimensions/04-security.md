@@ -1,7 +1,5 @@
 # Dimension 4: Security
 
-Tier 1 — App Review Blocker. Maps directly to rejection causes; must pass for submission. Findings here may be rejection-grade (`[R]` / `[R?]`) subject to the evidence rules in the reviewer manual.
-
 | Check | Expected | Evidence |
 |---|---|---|
 | Secrets storage | Keychain for credentials, never UserDefaults or plain files; correct `kSecAttrAccessible` level | `SOURCE` |

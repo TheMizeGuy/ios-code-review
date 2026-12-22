@@ -1,7 +1,5 @@
 # Dimension 3: Entitlements & Info.plist Audit
 
-Tier 1 — App Review Blocker. Maps directly to rejection causes; must pass for submission. Findings here may be rejection-grade (`[R]` / `[R?]`) subject to the evidence rules in the reviewer manual.
-
 Over-requested or unjustified entitlements cause rejections under 2.5.1.
 
 | Check | Expected | Evidence |

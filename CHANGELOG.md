@@ -5,6 +5,23 @@ All notable changes to this repository will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.4.0 -- 2026-12-21
+
+Adaptation of the private 0.4.0.
+
+- The engineering verdict follows the worst real defect, whatever dimension it is filed under. Every finding carries a grade: P0 (crash, data loss, privacy or security breach, broken build), P1 (a break or regression on a realistic path), P2 (a real defect on a narrow path), P3 (polish or a test gap), or none when no failing path was traced. Any P0 or P1 means NEEDS WORK, and STRONG needs P3 only or nothing. The Engineering Quality table counts grades for every dimension instead of `[W]` counts for Tiers 3-4. The submission verdict still follows the rejection-risk tags.
+- Both verdicts name the findings that set them, and a check nobody ran holds neither: it becomes a recommended next step.
+- A launch-path `[R?]` needs a stack cost the reviewer can name, in place of every launch-path change without a device launch on record. Three conditions earn one: a wrapper, observer or modifier at or above the scene root or the first screen's root; a red guard, a raised guard budget or a type dropped from what the guard measures; or a large inline subtree, a long new modifier chain, or any added modifier, stored property or helper level inside a launch-path body that no green measuring guard covers. Small additions count because real launch crashes came from nesting that grew in helper views over many small changes. An open one holds an App Review submission and never a TestFlight upload, which is how the device launch it needs usually happens.
+- Praise is no longer a finding type. A report ends with at most two lines on what was checked and held.
+- An Apple page, a WWDC session or a knowledge-base file is cited only when the finding rests on it and the reviewer read it in that run. A finding proved from the project's own code needs no citation; App Review findings still carry the guideline number.
+- Reviewers run no git command that moves HEAD or changes the index or the files, because other work may be using the same tree. The standard dispatch prompt gains a `CHANGE UNDER REVIEW` line with the exact `git diff` command for `diff`, `staged` and `pr` scopes. On a diff, the engineering verdict counts only what the change introduces or worsens.
+- New checks: SwiftUI views that must update but are skipped (observation scope, equality keys, write order) in Dimension 7, and existing test expectations a diff changes in Dimension 9. Dimension 9 drops its access-control row.
+- Whole-project and team reviews weigh P2 by density, per 100 files above 100 files. `[R]`, `[R?]`, P0 and P1 count in full at any size.
+- The reviewer ends with a short check before it returns: every field present, tables recounted, both verdicts recomputed from them.
+- The plugin-cache fallback looks inside the version folder, where Claude Code keeps installed plugins.
+- The instructions are about 12% shorter. The worked example, the anti-pattern list and the rules that were stated twice are gone, and a team dispatch points at the reviewer's own manual instead of restating it.
+- The private text was compared blind with its 0.3.12 on eight real defects and four clean changes, four runs of each version: the reviewer stopped 20 of 32 defects (14 before), gave its top verdict to a real defect 3 times (13 before), and stopped no clean change. The comparison was not repeated on this copy.
+
 ## 0.3.12 -- 2026-12-21
 
 Adaptation of the private 0.3.12.

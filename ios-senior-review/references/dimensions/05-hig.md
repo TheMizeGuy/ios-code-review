@@ -1,7 +1,5 @@
 # Dimension 5: Human Interface Guidelines
 
-Tier 2 — High-Yield Static Quality. Improves quality and reduces reviewer flags but rarely causes outright rejection by itself. Feeds the Submission Readiness table.
-
 | Check | Expected | Evidence |
 |---|---|---|
 | Navigation | Standard `NavigationStack`; large titles top-level, standard for detail; back button always present | `SOURCE` + `RUNTIME` |

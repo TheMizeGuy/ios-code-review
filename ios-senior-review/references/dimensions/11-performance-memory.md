@@ -1,7 +1,5 @@
 # Dimension 11: Performance & Memory
 
-Tier 3 — Engineering Quality. Senior-engineer concerns. NEVER affects the submission verdict; feeds the engineering verdict only.
-
 | Check | Expected | Evidence |
 |---|---|---|
 | Launch time | No heavy work in app init; async loading for non-critical data | `SOURCE` (probable hotspots only) |

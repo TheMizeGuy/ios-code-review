@@ -1,7 +1,5 @@
 # Dimension 10: Concurrency Safety
 
-Tier 3 — Engineering Quality. Senior-engineer concerns. NEVER affects the submission verdict; feeds the engineering verdict only.
-
 | Check | Expected | Evidence |
 |---|---|---|
 | MainActor | UI updates on `@MainActor`; view models annotated `@MainActor` | `SOURCE` |

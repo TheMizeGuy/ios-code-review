@@ -1,6 +1,6 @@
 # Dimension 12: Platform Integration Depth
 
-Tier 4 — Platform Opportunity (advisory). Never produces `[R]` or `[W]` — only `[~]` recommendations or `[+]` praise. Flag only natural fits.
+Advisory: only `[~]`, and only natural fits.
 
 | Check | When applicable |
 |---|---|
@@ -17,4 +17,4 @@ Tier 4 — Platform Opportunity (advisory). Never produces `[R]` or `[W]` — on
 | NSUserActivity | Detail screens donate `NSUserActivity` for Spotlight and Handoff |
 | TipKit | Feature discovery tips for non-obvious gestures or features |
 
-**Platform-specific targets (advisory, conditional):** when the scope includes a watchOS companion, tvOS, or visionOS target, add the platform basics — watchOS: complications/widgets present for glanceable data, workout/background session hygiene; tvOS: focus-engine behavior, top-shelf content; visionOS: ornaments over floating chrome, immersive-space lifecycle. Same `[~]`/`[+]`-only rule as the rest of Tier 4.
+**Platform-specific targets (advisory, conditional):** when the scope includes a watchOS companion, tvOS, or visionOS target, add the platform basics — watchOS: complications/widgets present for glanceable data, workout/background session hygiene; tvOS: focus-engine behavior, top-shelf content; visionOS: ornaments over floating chrome, immersive-space lifecycle.

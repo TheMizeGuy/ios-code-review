@@ -1,7 +1,5 @@
 # Dimension 6: Accessibility
 
-Tier 2 — High-Yield Static Quality. Improves quality and reduces reviewer flags but rarely causes outright rejection by itself. Feeds the Submission Readiness table.
-
 | Check | Expected | Evidence |
 |---|---|---|
 | VoiceOver | All interactive elements labeled; decorative images `.accessibilityHidden(true)`; logical reading order | `SOURCE` + `RUNTIME` |
