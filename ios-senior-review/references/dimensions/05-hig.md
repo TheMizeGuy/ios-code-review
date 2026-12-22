@@ -3,7 +3,7 @@
 | Check | Expected | Evidence |
 |---|---|---|
 | Navigation | Standard `NavigationStack`; large titles top-level, standard for detail; back button always present | `SOURCE` + `RUNTIME` |
-| Tab bar | Bottom, 3-5 items, standard behavior | `SOURCE` |
+| Tab bar | The system `TabView`, five tabs or fewer by default. The system draws it at the bottom on iPhone and near the top on iPad | `SOURCE` |
 | Safe areas | Content respects notch, home indicator, Dynamic Island | `RUNTIME` |
 | Liquid Glass adoption (iOS 26+) | System glass materials (`.glassEffect()` / `GlassEffectContainer`) rather than custom chrome fighting the system material; no manual overrides that defeat the system's automatic contrast adaptation | `SOURCE` |
 | Liquid Glass legibility | Text/icons on translucent surfaces stay legible over busy or content-heavy backgrounds (a known accessibility risk of the material system) | `RUNTIME` |

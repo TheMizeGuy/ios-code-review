@@ -1,7 +1,7 @@
 {
   "name": "ios-code-review",
   "metadata": {
-    "description": "Senior iOS developer code review plugin for Claude Code. Dispatches a reviewer subagent, on the model the session chooses, that simulates BOTH the Apple App Review team and a senior Apple platform engineer — reviewing 12 dimensions across 4 tiers including App Store rejection risk, privacy, entitlements, security, HIG, accessibility, SwiftUI patterns, Swift 6 concurrency, and performance, with a real-simulator verification pass."
+    "description": "Senior review of Swift, SwiftUI and UIKit code for Claude Code: is it right, and would Apple reject it."
   },
   "owner": {
     "name": "TheMizeGuy"
@@ -9,9 +9,9 @@
   "plugins": [
     {
       "name": "ios-senior-review",
-      "description": "Comprehensive iOS / iPadOS / watchOS / tvOS / visionOS code review by a reviewer agent running on the model the session chooses. Standard mode: single agent simulates BOTH the Apple App Review team AND a senior Apple platform engineer, with a simulator verification pass when available. Team mode (triggered by 'ios team review' or --team): the orchestrator acts as team lead, partitions the codebase into 4-10 non-overlapping scopes, dispatches senior-ios-reviewer sub-agents in one parallel wave, runs a runtime-verification pass and a seam review, and consolidates one unified report. Reviews 12 dimensions across 4 tiers, returns evidence-tagged findings, each with a P0-P3 defect grade, and dual verdicts (submission readiness + engineering quality).",
+      "description": "Senior review of Swift, SwiftUI and UIKit code on two questions: is it right, and would Apple reject it. One fresh, read-only reviewer returns findings graded P0 to P3, each with the path that reaches it, an engineering verdict and a submission verdict. Team mode (the exact phrase 'ios team review' or --team) splits a whole project between 4 and 10 reviewers.",
       "source": "./ios-senior-review",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "category": "code-review",
       "keywords": [
         "ios",

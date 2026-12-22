@@ -11,8 +11,8 @@ Over-requested or unjustified entitlements cause rejections under 2.5.1.
 | `UIRequiredDeviceCapabilities` | Matches actual hardware requirements; not over-filtering | `SOURCE` |
 | `UIBackgroundModes` | Each enabled mode maps to a concrete feature with user-visible justification | `SOURCE` |
 | `CFBundleURLTypes` | Custom URL schemes registered and handled via `.onOpenURL` | `SOURCE` |
-| `LSApplicationQueriesSchemes` | Only queries schemes the app actually calls `canOpenURL` for | `SOURCE` |
-| `UIApplicationSceneManifest` | Scene configuration matches app architecture | `SOURCE` |
+| `LSApplicationQueriesSchemes` | Lists only schemes the app still asks about. `canOpenURL` is deprecated since iOS 27: open the URL and handle the failure | `SOURCE` |
+| Scene life cycle | The app uses the scene-based life cycle: a SwiftUI `App` does, a UIKit app adopts it with `UIApplicationSceneManifest` and a scene delegate. Built with the iOS 27 SDK, an app without it fails to launch | `SOURCE` |
 | `NSUserActivityTypes` | Registered types match donated activities | `SOURCE` |
-| Supported orientations | Match actual UI; iPad must support all orientations unless justified | `SOURCE` |
+| Supported orientations | Match the actual UI. An iPad app handles every orientation and window size: `UIRequiresFullScreen` is deprecated since iPadOS 26, where it no longer gives the app the whole screen | `SOURCE` |
 | Extension plists | NSE, widget, App Clip extensions have correct `NSExtensionPointIdentifier`, deployment target alignment, entitlement parity | `SOURCE` |

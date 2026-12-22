@@ -8,4 +8,4 @@
 | Image handling | Downsampled, not full-resolution in memory; async loading | `SOURCE` |
 | Background work | `BGTaskScheduler`, not `Timer`/`DispatchQueue` hacks; `UIBackgroundModes` justified | `SOURCE` |
 | Battery | No unnecessary location/sensor polling; push over poll | `SOURCE` (definitive needs `RUNTIME` profiling) |
-| App size | Asset catalog with slicing/thinning; on-demand resources for large assets | `BUILD` |
+| App size | Asset catalog with slicing and thinning; Background Assets for large downloads (on-demand resources are deprecated since iOS 27) | `BUILD` |

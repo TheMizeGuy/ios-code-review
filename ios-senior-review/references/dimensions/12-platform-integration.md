@@ -1,6 +1,6 @@
 # Dimension 12: Platform Integration Depth
 
-Advisory: only `[~]`, and only natural fits.
+Suggestions only, at P3, and only where they fit naturally.
 
 | Check | When applicable |
 |---|---|

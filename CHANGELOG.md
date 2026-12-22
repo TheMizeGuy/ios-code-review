@@ -5,6 +5,20 @@ All notable changes to this repository will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.5.0 -- 2026-12-22
+
+- The reviewer is about a third of its former length. It judges each changed line, follows it to its callers and tests, and no longer reads every scoped file to the end, writes and tests patches, or repeats findings in count tables. P3 findings take one line each.
+- Reviews are static unless the brief says the machine may build or run a simulator. `references/runtime-pass.md` holds that part. The XcodeBuildMCP tools are gone from the agent: without a way to set the session's project they could not build one.
+- A launch-path change is a finding only where the project does not already launch an optimized build on a cut stack.
+- Findings carry a grade; `[R]` and `[R?]` mark rejection risk alone. `[W]` and `[~]` are gone, and so are the count thresholds of the submission verdict.
+- `pr <number>` works, and a pull request is compared with its own base branch.
+- The brief says what the change is for, what is proven, what is already settled and what the machine may run. After a review that is a step in the session's own work, the session goes on under the project's rules instead of asking which findings to apply.
+- Apple facts come from the installed SDK, the JSON behind Apple's documentation pages and the live App Review Guidelines, in place of the table of page names.
+- Corrected checks: control size (44 pt is the default, 28 pt the minimum), App Clip limits, login services (4.8), certificate pinning, typed throws, `NSPredicate`, on-demand resources, `canOpenURL`, the scene life cycle that the iOS 27 SDK requires, `UIRequiresFullScreen`, iPad tab bars, the EU commission, and the stack sizes at which a launch crash shows.
+- In a blind comparison on eight real defects and four clean changes, two runs of each text, the reviewer stopped 12 of 16 defects (0.4.0: 9), gave its top verdict to a real defect once (0.4.0: twice), and stopped no clean change.
+- The team lead's manual is now `references/team-mode.md`, not an agent.
+- `references/local-sources.md` is read when it exists, for notes of your own.
+
 ## 0.4.0 -- 2026-12-21
 
 Adaptation of the private 0.4.0.

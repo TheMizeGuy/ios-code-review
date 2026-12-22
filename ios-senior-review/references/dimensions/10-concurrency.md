@@ -2,7 +2,7 @@
 
 | Check | Expected | Evidence |
 |---|---|---|
-| MainActor | UI updates on `@MainActor`; view models annotated `@MainActor` | `SOURCE` |
+| MainActor | UI state stays on the main actor, by annotation or by the target's default isolation (`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`) | `SOURCE` |
 | Sendable | Types crossing isolation boundaries conform to `Sendable`; `@Sendable` closures correct | `SOURCE` |
 | Data races | No unprotected shared mutable state; actors for synchronization | `SOURCE` |
 | Structured concurrency | `TaskGroup` / `async let` preferred over unstructured `Task {}` | `SOURCE` |

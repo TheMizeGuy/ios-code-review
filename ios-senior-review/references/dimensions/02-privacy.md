@@ -18,11 +18,11 @@ Privacy is one of the two dominant rejection categories and the fastest-growing 
 | Policy-vs-wire drift | On any diff adding a network send or new endpoint: check `git diff --name-only` for a PAIRED privacy-policy/manifest edit in the same change. If a bundled privacy policy exists, grep it for data-egress claims ("no backend", "only X network call", "anonymous") and check every NEW send against each claim — a code-only diff adding off-device data collection is `[R?]`/`[R]` under 5.1.1/2.3, not a deferrable follow-up | `SOURCE` |
 | Collected data types | `NSPrivacyCollectedDataTypes` matches actual collection (email, analytics, crash data) | `SOURCE` |
 | GDPR/CCPA | Accessible privacy policy; data deletion flow exists | `SOURCE` + `ASC` |
-| Manifest hygiene | Keep `PrivacyInfo.xcprivacy` free of XML comments — plausible (unconfirmed) ITMS-91056 contributor observed in production; rationale belongs in a sibling doc | `SOURCE` — `[~]` only |
+| Manifest hygiene | Keep `PrivacyInfo.xcprivacy` free of XML comments — plausible (unconfirmed) ITMS-91056 contributor observed in production; rationale belongs in a sibling doc | `SOURCE`, P3 at most |
 | Account deletion | Full deletion available (required June 2022); Apple ID token revocation on delete | `SOURCE` |
 | IDFA access | Only after ATT authorization (returns all-zero UUID otherwise) | `SOURCE` |
 
-Required Reason API reason codes (the 5 categories; full tables in Apple TN3183 — codes below are the common ones, always match to actual usage):
+Required Reason API reason codes (the 5 categories). These are the common ones; match the code to the actual use. All 17, each with its conditions, are on Apple's page `documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons`, in its JSON under `possibleValues`:
 
 | Category | Codes | Scope gotcha |
 |---|---|---|
