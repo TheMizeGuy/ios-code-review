@@ -82,7 +82,7 @@ To update, run `claude plugin marketplace update ios-code-review`, then `claude 
 
 `--team`, or the exact phrase "ios team review", sends 4 to 10 reviewers over a whole project and reads the seams between their parts. Nothing else starts it, so you never get ten reviewers you did not ask for.
 
-**How long it takes.** On the small sample app, at medium effort, a review took between 0.3 and 1.3 minutes. On the author's own apps, at Claude Code's highest effort setting, half of 43 reviews took between 17 and 32 minutes. A review runs on your session's model and counts against your Claude usage.
+**How long it takes.** On the small sample app, at medium effort, a review took between about 20 and 80 seconds. On the author's own apps, at Claude Code's highest effort setting, half of 43 reviews took between 17 and 32 minutes. A review runs on your session's model and counts against your Claude usage.
 
 ## What comes back
 

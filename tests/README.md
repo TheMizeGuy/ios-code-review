@@ -58,6 +58,6 @@ node tests/run.ts all --runs 3 --out reports  # all twelve, three times
 node tests/score.ts reports
 ```
 
-`run.ts` lets Claude Code use the shell without asking, in a temporary folder, and leaves your own settings and instructions out. `--model` and `--effort` choose another model or effort than the recorded run had. In the recorded run a review took between 0.3 and 1.3 minutes and cost $0.23 to $0.65 at API prices, all 36 together $15.56 ([numbers](runs/2026-12-28/runs.json)).
+`run.ts` lets Claude Code use the shell without asking, in a temporary folder, and leaves your own settings and instructions out. `--model` and `--effort` choose another model or effort than the recorded run had. In the recorded run a review took between about 20 and 80 seconds and cost $0.23 to $0.65 at API prices, all 36 together $15.56 ([numbers](runs/2026-12-28/runs.json)).
 
 The app and all twelve changed versions pass the Swift 6 type check against the iOS 27.3 SDK. The unchanged app also builds, and its 10 unit tests pass on an iOS 27.3 simulator. To open the app in Xcode, run [`xcodegen generate`](https://github.com/yonaskolb/XcodeGen) in `tests/app`. It is a test bed and not a product: it has no icon, and a book cannot be deleted.
