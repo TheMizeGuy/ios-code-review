@@ -1,0 +1,98 @@
+Choose a cover from the photo library
+
+A book can have a cover. The picture is made small and stays on this phone: covers are neither sent to the server nor part of the backups yet.
+
+diff --git a/ReadingList/BookView.swift b/ReadingList/BookView.swift
+index fa06fcf..8f1666c 100644
+--- a/ReadingList/BookView.swift
++++ b/ReadingList/BookView.swift
+@@ -9,6 +9,7 @@ struct BookView: View {
+         if let book = library.book(id) {
+             List {
+                 Section {
++                    CoverPicker(bookID: book.id)
+                     LabeledContent("Author", value: book.author)
+                     Stepper("Page \(book.currentPage) of \(book.pageCount)", value: page(of: book), in: 0...book.pageCount)
+                     ProgressView(value: Double(book.percentRead), total: 100)
+diff --git a/ReadingList/CoverPicker.swift b/ReadingList/CoverPicker.swift
+new file mode 100644
+index 0000000..993ce21
+--- /dev/null
++++ b/ReadingList/CoverPicker.swift
+@@ -0,0 +1,42 @@
++import PhotosUI
++import SwiftUI
++
++struct CoverPicker: View {
++    let bookID: Book.ID
++
++    @State private var cover: UIImage?
++    @State private var picked: PhotosPickerItem?
++    @State private var failed = false
++
++    private let covers = Covers()
++
++    var body: some View {
++        VStack(alignment: .leading) {
++            if let cover {
++                Image(uiImage: cover)
++                    .resizable()
++                    .scaledToFit()
++                    .frame(maxHeight: 200)
++                    .accessibilityLabel("Cover")
++            }
++            PhotosPicker(cover == nil ? "Choose a cover" : "Choose another cover", selection: $picked, matching: .images)
++            if failed {
++                Text("This picture could not be read. Try another one.").font(.caption)
++            }
++        }
++        .task { cover = covers.image(for: bookID) }
++        .task(id: picked) { await keep() }
++    }
++
++    private func keep() async {
++        guard let picked else { return }
++        do {
++            guard let data = try await picked.loadTransferable(type: Data.self) else { throw CocoaError(.fileReadCorruptFile) }
++            try await covers.save(data, for: bookID)
++            cover = covers.image(for: bookID)
++            failed = false
++        } catch {
++            if !Task.isCancelled { failed = true }
++        }
++    }
++}
+diff --git a/ReadingList/Covers.swift b/ReadingList/Covers.swift
+new file mode 100644
+index 0000000..1ab5f64
+--- /dev/null
++++ b/ReadingList/Covers.swift
+@@ -0,0 +1,28 @@
++import ImageIO
++import UIKit
++
++/// One small picture for each book that has a cover. They stay on this phone.
++struct Covers: Sendable {
++    var folder = URL.applicationSupportDirectory.appending(path: "covers", directoryHint: .isDirectory)
++
++    func image(for id: Book.ID) -> UIImage? {
++        UIImage(contentsOfFile: file(for: id).path(percentEncoded: false))
++    }
++
++    /// Off the main actor, because a photo can have fifty megapixels.
++    func save(_ data: Data, for id: Book.ID) async throws {
++        let options: [CFString: Any] = [
++            kCGImageSourceCreateThumbnailFromImageAlways: true,
++            kCGImageSourceCreateThumbnailWithTransform: true,
++            kCGImageSourceThumbnailMaxPixelSize: 900,
++        ]
++        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
++              let small = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
++              let jpeg = UIImage(cgImage: small).jpegData(compressionQuality: 0.8)
++        else { throw CocoaError(.fileReadCorruptFile) }
++        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
++        try jpeg.write(to: file(for: id), options: .atomic)
++    }
++
++    private func file(for id: Book.ID) -> URL { folder.appending(path: "\(id).jpg") }
++}

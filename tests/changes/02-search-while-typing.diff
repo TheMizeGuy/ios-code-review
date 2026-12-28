@@ -1,0 +1,104 @@
+Search the catalogue while the person types
+
+Until now the search started with Return. It now waits for a pause of 300 ms, and the answer to an older question is dropped. Return still asks again when the catalogue did not answer, and coming back from a book keeps the list.
+
+diff --git a/ReadingList/CatalogueView.swift b/ReadingList/CatalogueView.swift
+index ae95a19..9a0fdcf 100644
+--- a/ReadingList/CatalogueView.swift
++++ b/ReadingList/CatalogueView.swift
+@@ -3,14 +3,28 @@ import SwiftUI
+ struct CatalogueView: View {
+     @Environment(Router.self) private var router
+     @State private var query = ""
+-    @State private var results: [CatalogueBook]?
+-    @State private var failed = false
+-    @State private var running: Task<Void, Never>?
++    /// Goes up with Return, which asks the same words again.
++    @State private var attempt = 0
++    @State private var answer: Answer?
++    @State private var isSearching = false
+ 
+     private let catalogue = Catalogue()
+ 
++    private struct Question: Equatable {
++        let text: String
++        let attempt: Int
++    }
++
++    private struct Answer {
++        let text: String
++        /// nil when the catalogue did not answer.
++        let books: [CatalogueBook]?
++    }
++
++    private var question: Question { Question(text: query.trimmingCharacters(in: .whitespaces), attempt: attempt) }
++
+     var body: some View {
+-        List(results ?? []) { book in
++        List(answer?.books ?? []) { book in
+             Button {
+                 router.path.append(.add(isbn: book.isbn))
+             } label: {
+@@ -21,33 +35,42 @@ struct CatalogueView: View {
+             }
+         }
+         .overlay {
+-            if running != nil {
++            if isSearching {
+                 ProgressView()
+-            } else if failed {
+-                ContentUnavailableView("The catalogue did not answer", systemImage: "wifi.slash")
+-            } else if results?.isEmpty == true {
+-                ContentUnavailableView.search
++            } else if let answer, answer.text == question.text {
++                if answer.books == nil {
++                    ContentUnavailableView("The catalogue did not answer", systemImage: "wifi.slash")
++                } else if answer.books?.isEmpty == true {
++                    ContentUnavailableView.search
++                }
+             }
+         }
+         .navigationTitle("Catalogue")
+         .searchable(text: $query, prompt: "Title or author")
+-        .onSubmit(of: .search) { search(query) }
++        .onSubmit(of: .search) { attempt += 1 }
++        .task(id: question) { await ask(question) }
+     }
+ 
+-    private func search(_ text: String) {
+-        running?.cancel()
+-        running = Task {
+-            do {
+-                let found = try await catalogue.search(text)
+-                guard !Task.isCancelled else { return }
+-                results = found
+-                failed = false
+-            } catch {
+-                guard !Task.isCancelled else { return }
+-                results = nil
+-                failed = true
+-            }
+-            running = nil
++    private func ask(_ question: Question) async {
++        isSearching = false
++        guard !question.text.isEmpty else {
++            answer = nil
++            return
++        }
++        // Coming back from a book asks nothing new.
++        if let answer, answer.text == question.text, answer.books != nil { return }
++        do {
++            try await Task.sleep(for: .milliseconds(300))
++            try Task.checkCancellation()
++            isSearching = true
++            let books = try await catalogue.search(question.text)
++            try Task.checkCancellation()
++            answer = Answer(text: question.text, books: books)
++        } catch {
++            // Cancelled means that the next question is already on its way.
++            guard !Task.isCancelled else { return }
++            answer = Answer(text: question.text, books: nil)
+         }
++        isSearching = false
+     }
+ }

@@ -1,0 +1,88 @@
+Open a note from a link
+
+readinglist://note/<id> opens a note, so that reminders and other apps can point to it. It comes up in a sheet above whatever is open, so that nobody loses their place. The note's toolbar shares the link.
+
+diff --git a/ReadingList/NoteEditor.swift b/ReadingList/NoteEditor.swift
+index 8acb3a0..652f14c 100644
+--- a/ReadingList/NoteEditor.swift
++++ b/ReadingList/NoteEditor.swift
+@@ -18,6 +18,9 @@ struct NoteEditor: View {
+         }
+         .navigationTitle("Note")
+         .navigationBarTitleDisplayMode(.inline)
++        .toolbar {
++            ShareLink(item: URL(string: "readinglist://note/\(note.id)")!)
++        }
+     }
+ 
+     private func binding<Value: Equatable & Sendable>(_ part: WritableKeyPath<Note, Value> & Sendable) -> Binding<Value> {
+diff --git a/ReadingList/RootView.swift b/ReadingList/RootView.swift
+index b8f6079..9193443 100644
+--- a/ReadingList/RootView.swift
++++ b/ReadingList/RootView.swift
+@@ -24,6 +24,16 @@ struct RootView: View {
+             if isCovered { LockView() }
+         }
+         .onOpenURL { router.open($0) }
++        .sheet(item: $router.linkedNote) { linked in
++            NavigationStack {
++                screen(for: .note(linked.id))
++                    .toolbar {
++                        ToolbarItem(placement: .confirmationAction) {
++                            Button("Done") { router.linkedNote = nil }
++                        }
++                    }
++            }
++        }
+         .task(id: library.changes) {
+             // Two seconds after the last change. The sync itself is not cancelled by the next one.
+             guard (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+diff --git a/ReadingList/Router.swift b/ReadingList/Router.swift
+index 4e9fa76..ce020cb 100644
+--- a/ReadingList/Router.swift
++++ b/ReadingList/Router.swift
+@@ -11,17 +11,24 @@ enum Route: Hashable {
+     case privacy
+ }
+ 
++struct LinkedNote: Identifiable {
++    let id: Note.ID
++}
++
+ @MainActor @Observable
+ final class Router {
+     var path: [Route] = []
++    var linkedNote: LinkedNote?
+ 
+-    /// readinglist://add?isbn=9780141439518
++    /// readinglist://add?isbn=9780141439518 or readinglist://note/<id>
+     func open(_ url: URL) {
+         guard url.scheme == "readinglist" else { return }
+         switch url.host() {
+         case "add":
+             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+             path = [.add(isbn: items?.first { $0.name == "isbn" }?.value ?? "")]
++        case "note":
++            linkedNote = UUID(uuidString: url.lastPathComponent).map(LinkedNote.init)
+         default:
+             break
+         }
+diff --git a/ReadingListTests/RouterTests.swift b/ReadingListTests/RouterTests.swift
+index fdc5018..78f1ced 100644
+--- a/ReadingListTests/RouterTests.swift
++++ b/ReadingListTests/RouterTests.swift
+@@ -11,6 +11,14 @@ struct RouterTests {
+         #expect(router.path == [.add(isbn: "9780141439518")])
+     }
+ 
++    @Test func opensANoteAboveWhatIsOpen() {
++        let id = UUID()
++        router.path = [.settings]
++        router.open(URL(string: "readinglist://note/\(id)")!)
++        #expect(router.linkedNote?.id == id)
++        #expect(router.path == [.settings])
++    }
++
+     @Test func ignoresOtherLinks() {
+         router.open(URL(string: "https://readinglist.example/add")!)
+         router.open(URL(string: "readinglist://unknown")!)

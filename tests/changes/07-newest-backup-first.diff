@@ -1,0 +1,54 @@
+List the newest backup first
+
+Everybody looks for the newest one. The list is sorted where the files are read, so that Settings no longer turns it round.
+
+diff --git a/ReadingList/Backups.swift b/ReadingList/Backups.swift
+index 85f3cd9..f718a9b 100644
+--- a/ReadingList/Backups.swift
++++ b/ReadingList/Backups.swift
+@@ -12,14 +12,14 @@ struct Backups: Sendable {
+ 
+     private static let name = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
+ 
+-    /// Oldest first.
++    /// Newest first.
+     func all() -> [Backup] {
+         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+         return files
+             .compactMap { url in
+                 (try? Self.name.parse(url.deletingPathExtension().lastPathComponent)).map { Backup(url: url, day: $0) }
+             }
+-            .sorted { $0.day < $1.day }
++            .sorted { $0.day > $1.day }
+     }
+ 
+     func add(_ snapshot: Snapshot, on day: Date = .now) throws {
+diff --git a/ReadingList/SettingsView.swift b/ReadingList/SettingsView.swift
+index 3b330c2..2175a13 100644
+--- a/ReadingList/SettingsView.swift
++++ b/ReadingList/SettingsView.swift
+@@ -19,7 +19,7 @@ struct SettingsView: View {
+                 Text("The widget shows the title of your book in any case.")
+             }
+             Section("Backups") {
+-                ForEach(backups.all().reversed()) { backup in
++                ForEach(backups.all()) { backup in
+                     Button(backup.day.formatted(date: .complete, time: .omitted)) { toRestore = backup }
+                 }
+             }
+diff --git a/ReadingListTests/BackupsTests.swift b/ReadingListTests/BackupsTests.swift
+index b4cd32a..7087e4c 100644
+--- a/ReadingListTests/BackupsTests.swift
++++ b/ReadingListTests/BackupsTests.swift
+@@ -5,9 +5,9 @@ import Testing
+ struct BackupsTests {
+     private let backups = Backups(folder: .temporaryDirectory.appending(path: UUID().uuidString))
+ 
+-    @Test func listsTheOldestFirst() throws {
++    @Test func listsTheNewestFirst() throws {
+         for day in ["2026-03-02", "2026-03-01", "2026-03-03"] { try add(day) }
+-        #expect(backups.all().map { $0.url.lastPathComponent } == ["2026-03-01.json", "2026-03-02.json", "2026-03-03.json"])
++        #expect(backups.all().map { $0.url.lastPathComponent } == ["2026-03-03.json", "2026-03-02.json", "2026-03-01.json"])
+     }
+ 
+     @Test func keepsOneBackupADay() throws {

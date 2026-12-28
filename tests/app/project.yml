@@ -1,0 +1,44 @@
+# xcodegen generate makes the Xcode project from this file.
+name: ReadingList
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  SWIFT_VERSION: "6.0"
+targets:
+  ReadingList:
+    type: application
+    platform: iOS
+    sources: [ReadingList, Shared]
+    dependencies:
+      - target: ReadingListWidget
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.readinglist
+      INFOPLIST_FILE: ReadingList/Info.plist
+      CODE_SIGN_ENTITLEMENTS: ReadingList/ReadingList.entitlements
+      TARGETED_DEVICE_FAMILY: "1,2"
+  ReadingListWidget:
+    type: app-extension
+    platform: iOS
+    sources: [ReadingListWidget, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.readinglist.widget
+      INFOPLIST_FILE: ReadingListWidget/Info.plist
+      CODE_SIGN_ENTITLEMENTS: ReadingListWidget/ReadingListWidget.entitlements
+      TARGETED_DEVICE_FAMILY: "1,2"
+  ReadingListTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ReadingListTests]
+    dependencies:
+      - target: ReadingList
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ReadingList:
+    build:
+      targets:
+        ReadingList: all
+    test:
+      targets: [ReadingListTests]

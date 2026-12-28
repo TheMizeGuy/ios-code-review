@@ -1,0 +1,52 @@
+Rename Note.text to Note.body
+
+The design and the help pages call it the body, only the code said text. A rename, nothing else changes.
+
+diff --git a/ReadingList/Book.swift b/ReadingList/Book.swift
+index e3f0f3b..25f8d73 100644
+--- a/ReadingList/Book.swift
++++ b/ReadingList/Book.swift
+@@ -18,7 +18,7 @@ struct Note: Codable, Identifiable, Hashable, Sendable {
+     let id: UUID
+     let bookID: Book.ID
+     var page: Int
+-    var text: String
++    var body: String
+     var changedAt = Date.now
+ }
+ 
+diff --git a/ReadingList/BookView.swift b/ReadingList/BookView.swift
+index fa06fcf..3ae99a8 100644
+--- a/ReadingList/BookView.swift
++++ b/ReadingList/BookView.swift
+@@ -16,7 +16,7 @@ struct BookView: View {
+                 }
+                 Section("Notes") {
+                     ForEach(library.notes(of: book)) { NoteRow(note: $0) }
+-                    NavigationLink("Add a note", value: Route.newNote(Note(id: UUID(), bookID: book.id, page: book.currentPage, text: "")))
++                    NavigationLink("Add a note", value: Route.newNote(Note(id: UUID(), bookID: book.id, page: book.currentPage, body: "")))
+                 }
+             }
+             .navigationTitle(book.title)
+@@ -46,7 +46,7 @@ private struct NoteRow: View {
+     var body: some View {
+         NavigationLink(value: Route.note(note.id)) {
+             VStack(alignment: .leading) {
+-                Text(note.text).lineLimit(2)
++                Text(note.body).lineLimit(2)
+                 Text("Page \(note.page)").font(.caption).foregroundStyle(.secondary)
+             }
+         }
+diff --git a/ReadingList/NoteEditor.swift b/ReadingList/NoteEditor.swift
+index 8acb3a0..646f3f9 100644
+--- a/ReadingList/NoteEditor.swift
++++ b/ReadingList/NoteEditor.swift
+@@ -12,7 +12,7 @@ struct NoteEditor: View {
+     var body: some View {
+         Form {
+             Stepper("Page \(current.page)", value: binding(\.page), in: 0...9_999)
+-            TextEditor(text: binding(\.text))
++            TextEditor(text: binding(\.body))
+                 .frame(minHeight: 240)
+                 .accessibilityLabel("Note")
+         }

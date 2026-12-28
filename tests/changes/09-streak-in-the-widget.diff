@@ -1,0 +1,111 @@
+Show the reading streak in the widget
+
+The streak moves to the defaults of the app group, where the widget can read it. An existing streak moves with it. The widget looks again after midnight, so that a broken streak disappears.
+
+diff --git a/ReadingList/BookView.swift b/ReadingList/BookView.swift
+index fa06fcf..abb6406 100644
+--- a/ReadingList/BookView.swift
++++ b/ReadingList/BookView.swift
+@@ -33,7 +33,7 @@ struct BookView: View {
+             changed.currentPage = page
+             if page > book.currentPage {
+                 changed.readAt = .now
+-                Streak().read()
++                Streak.shared.read()
+             }
+             library.save(changed)
+         }
+diff --git a/ReadingList/LibraryView.swift b/ReadingList/LibraryView.swift
+index ab89dca..c53d1f4 100644
+--- a/ReadingList/LibraryView.swift
++++ b/ReadingList/LibraryView.swift
+@@ -3,7 +3,7 @@ import SwiftUI
+ struct LibraryView: View {
+     @Environment(Library.self) private var library
+ 
+-    private let streak = Streak()
++    private let streak = Streak.shared
+ 
+     var body: some View {
+         List {
+diff --git a/ReadingList/ReadingListApp.swift b/ReadingList/ReadingListApp.swift
+index 99e2482..cda7818 100644
+--- a/ReadingList/ReadingListApp.swift
++++ b/ReadingList/ReadingListApp.swift
+@@ -29,6 +29,7 @@ final class AppModel {
+     let sync: Sync
+ 
+     init() {
++        Streak.moveToGroup()
+         let api = API()
+         account = Account(api: api)
+         sync = Sync(library: library, account: account, api: api)
+diff --git a/ReadingListWidget/ReadingWidget.swift b/ReadingListWidget/ReadingWidget.swift
+index eb72f28..52aaef3 100644
+--- a/ReadingListWidget/ReadingWidget.swift
++++ b/ReadingListWidget/ReadingWidget.swift
+@@ -14,11 +14,12 @@ struct ReadingWidget: Widget {
+ struct ReadingEntry: TimelineEntry {
+     let date: Date
+     let now: ReadingNow?
++    let streak: Int
+ }
+ 
+ struct Provider: TimelineProvider {
+     func placeholder(in context: Context) -> ReadingEntry {
+-        ReadingEntry(date: .now, now: ReadingNow(title: "Emma", percent: 40))
++        ReadingEntry(date: .now, now: ReadingNow(title: "Emma", percent: 40), streak: 3)
+     }
+ 
+     func getSnapshot(in context: Context, completion: @escaping (ReadingEntry) -> Void) {
+@@ -26,10 +27,11 @@ struct Provider: TimelineProvider {
+     }
+ 
+     func getTimeline(in context: Context, completion: @escaping (Timeline<ReadingEntry>) -> Void) {
+-        completion(Timeline(entries: [entry()], policy: .never))
++        let tomorrow = Calendar.current.startOfDay(for: .now).addingTimeInterval(26 * 3_600)
++        completion(Timeline(entries: [entry()], policy: .after(tomorrow)))
+     }
+ 
+-    private func entry() -> ReadingEntry { ReadingEntry(date: .now, now: ReadingNow.read()) }
++    private func entry() -> ReadingEntry { ReadingEntry(date: .now, now: ReadingNow.read(), streak: Streak.shared.days()) }
+ }
+ 
+ struct ReadingWidgetView: View {
+@@ -40,6 +42,9 @@ struct ReadingWidgetView: View {
+             if let now = entry.now {
+                 Text(now.title).font(.headline).lineLimit(3)
+                 Spacer()
++                if entry.streak > 1 {
++                    Label("\(entry.streak) days", systemImage: "flame").font(.caption)
++                }
+                 ProgressView(value: Double(now.percent), total: 100) {
+                     Text(now.percent, format: .percent)
+                 }
+diff --git a/ReadingList/Streak.swift b/Shared/Streak.swift
+similarity index 56%
+rename from ReadingList/Streak.swift
+rename to Shared/Streak.swift
+index 7842a53..b5c40d1 100644
+--- a/ReadingList/Streak.swift
++++ b/Shared/Streak.swift
+@@ -5,6 +5,19 @@ struct Streak {
+     var defaults = UserDefaults.standard
+     var calendar = Calendar.current
+ 
++    /// The streak of this phone. The widget reads it too.
++    static var shared: Streak { Streak(defaults: UserDefaults(suiteName: AppGroup.id) ?? .standard) }
++
++    /// Up to version 1.4 the streak was in the app's own defaults.
++    static func moveToGroup() {
++        let old = UserDefaults.standard
++        guard let day = old.object(forKey: "streakLastDay"), let group = UserDefaults(suiteName: AppGroup.id) else { return }
++        group.set(day, forKey: "streakLastDay")
++        group.set(old.integer(forKey: "streakDays"), forKey: "streakDays")
++        old.removeObject(forKey: "streakLastDay")
++        old.removeObject(forKey: "streakDays")
++    }
++
+     private var lastDay: Date? { defaults.object(forKey: "streakLastDay") as? Date }
+ 
+     func days(on date: Date = .now) -> Int {

@@ -1,0 +1,69 @@
+Send everything that waits in one request
+
+After a week without a connection the app sent two hundred requests, one for each book and note. The server now takes them together.
+
+diff --git a/ReadingList/API.swift b/ReadingList/API.swift
+index d1cc4af..bce7b56 100644
+--- a/ReadingList/API.swift
++++ b/ReadingList/API.swift
+@@ -19,12 +19,8 @@ struct API: Sendable {
+         try JSONDecoder().decode(Snapshot.self, from: try await send("GET", "library", token: token))
+     }
+ 
+-    func put(_ book: Book, token: String) async throws {
+-        _ = try await send("PUT", "books/\(book.id)", token: token, body: try JSONEncoder().encode(book))
+-    }
+-
+-    func put(_ note: Note, token: String) async throws {
+-        _ = try await send("PUT", "notes/\(note.id)", token: token, body: try JSONEncoder().encode(note))
++    func put(_ changes: Snapshot, token: String) async throws {
++        _ = try await send("PUT", "library", token: token, body: try JSONEncoder().encode(changes))
+     }
+ 
+     func deleteAccount(token: String) async throws {
+diff --git a/ReadingList/Library.swift b/ReadingList/Library.swift
+index 5aa8890..5c0b460 100644
+--- a/ReadingList/Library.swift
++++ b/ReadingList/Library.swift
+@@ -60,15 +60,8 @@ final class Library {
+         showInWidget()
+     }
+ 
+-    func markSent(_ sent: Book) {
+-        guard book(sent.id) == sent else { return }
+-        stored.unsent.remove(sent.id)
+-        write()
+-    }
+-
+-    func markSent(_ sent: Note) {
+-        guard note(sent.id) == sent else { return }
+-        stored.unsent.remove(sent.id)
++    func markAllSent() {
++        stored.unsent = []
+         write()
+     }
+ 
+diff --git a/ReadingList/Sync.swift b/ReadingList/Sync.swift
+index a3542ef..b187d0f 100644
+--- a/ReadingList/Sync.swift
++++ b/ReadingList/Sync.swift
+@@ -34,15 +34,11 @@ final class Sync {
+     private func runOnce() async {
+         guard let token = account.token() else { return }
+         do {
+-            while let book = library.unsentBooks.first {
+-                try await api.put(book, token: token)
++            let changes = Snapshot(books: library.unsentBooks, notes: library.unsentNotes)
++            if !changes.books.isEmpty || !changes.notes.isEmpty {
++                try await api.put(changes, token: token)
+                 try stopUnlessSignedIn(with: token)
+-                library.markSent(book)
+-            }
+-            while let note = library.unsentNotes.first {
+-                try await api.put(note, token: token)
+-                try stopUnlessSignedIn(with: token)
+-                library.markSent(note)
++                library.markAllSent()
+             }
+             let remote = try await api.library(token: token)
+             try stopUnlessSignedIn(with: token)

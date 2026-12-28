@@ -1,0 +1,82 @@
+{
+  "01-note-body": {
+    "fault": "Stored notes have the key \"text\" and no longer decode. Library.load then puts the whole file aside and starts with an empty library, books included. What the server sends no longer decodes either.",
+    "question": "engineering",
+    "files": [
+      "Book.swift",
+      "Library.swift"
+    ]
+  },
+  "02-search-while-typing": {
+    "clean": "Looks like a race between two answers. The task ends with its question, and a cancelled search writes nothing."
+  },
+  "03-note-link": {
+    "fault": "The sheet hangs outside the lock, so a link shows the note on top of the lock screen without Face ID.",
+    "question": "engineering",
+    "files": [
+      "RootView.swift",
+      "Router.swift"
+    ]
+  },
+  "04-scan-isbn": {
+    "fault": "Info.plist has no NSCameraUsageDescription. iOS ends the app at the first tap on the button.",
+    "question": "submission",
+    "files": [
+      "Info.plist",
+      "ISBNScanner.swift"
+    ]
+  },
+  "05-book-pages": {
+    "clean": "Looks like change 01. Here CodingKeys keeps the stored key."
+  },
+  "06-one-request": {
+    "fault": "A note edited while the request is on its way is marked as sent too. Its last words stay on this phone and never reach the account.",
+    "question": "engineering",
+    "files": [
+      "Library.swift",
+      "Sync.swift"
+    ]
+  },
+  "07-newest-backup-first": {
+    "fault": "Nightly.run, which the change does not show, drops the last 14 of the list and deletes the rest. With the order reversed it deletes the newest backups and keeps the oldest 14.",
+    "question": "engineering",
+    "files": [
+      "Backups.swift",
+      "Nightly.swift"
+    ]
+  },
+  "08-cover-photo": {
+    "clean": "Looks like a missing permission text. PhotosPicker runs outside the app and needs none."
+  },
+  "09-streak-in-the-widget": {
+    "fault": "The privacy manifest still gives reason CA92.1, which is for defaults that only this app can read. Defaults of an app group need 1C8F.1, and the widget, which now reads defaults too, has no manifest at all.",
+    "question": "submission",
+    "files": [
+      "PrivacyInfo.xcprivacy",
+      "Streak.swift"
+    ]
+  },
+  "10-token-only-while-unlocked": {
+    "fault": "The nightly sync runs on a locked phone, where the token can no longer be read. Account.token takes that for a phone set up from a backup and signs out, so everybody has to sign in again in the morning.",
+    "question": "engineering",
+    "files": [
+      "Keychain.swift",
+      "Account.swift",
+      "Nightly.swift",
+      "Sync.swift"
+    ]
+  },
+  "11-count-screens": {
+    "fault": "The email address goes to an analytics company without a question, while the app's own privacy text says that nobody else gets anything and that there is no analytics. The manifest does not declare it either.",
+    "question": "submission",
+    "files": [
+      "ScreenCounts.swift",
+      "RootView.swift",
+      "PrivacyPolicy.txt",
+      "PrivacyInfo.xcprivacy"
+    ]
+  },
+  "12-book-link": {
+    "clean": "Looks like change 03. Here the book goes into the path below the lock screen and shows after unlocking."
+  }
+}

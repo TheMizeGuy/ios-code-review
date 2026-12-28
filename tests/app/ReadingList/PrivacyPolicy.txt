@@ -1,0 +1,9 @@
+Your books and notes stay on this phone. When you sign in, they also go to our own server, so that your other devices have them. We keep your email address there to know whose they are.
+
+When you search the catalogue or look up an ISBN, the words or the number go to our catalogue server. It does not keep them and does not know who asked.
+
+Nobody else gets anything. There is no advertising and no analytics in this app.
+
+Delete the account in Settings and everything on the server is deleted with it. The books and notes on this phone stay until you delete the app.
+
+Questions: privacy@readinglist.example

@@ -14,7 +14,7 @@ Roughly 1 in 4 submissions is rejected (App Store Transparency Report aggregate)
 | 7 | UGC without filtering/reporting/blocking | 1.2 | ~5% | `SOURCE` |
 | 8 | Substandard design / no clear value | 4.0 (Design; cite 4.2 for minimum-functionality cases) | ~4% | `RUNTIME` + `ASC` |
 | 9 | Unauthorized data practices | 5.1.2 | ~3% | `SOURCE` |
-| 10 | Screenshots don't match functionality | 2.3.7 | ~3% | `ASC` |
+| 10 | Screenshots don't match functionality | 2.3.3 | ~3% | `ASC` |
 
 Additional mandatory checks:
 
@@ -27,13 +27,14 @@ Additional mandatory checks:
 | An app whose primary account comes from a third-party or social login also offers a login that takes only name and email, lets people hide the email and does not track them for advertising (Sign in with Apple does all three). Not required of a client for a specific third-party service whose users must sign in to that service, of an app that uses only its own accounts, or for work, school and government accounts | 4.8 | `SOURCE` |
 | `UIWebView` usage (deprecated; binary scan catches; must migrate to `WKWebView`) | 2.5 | `SOURCE` |
 | Kids Category: COPPA, no third-party ads, parental gates before purchases/external links | 1.3 | `SOURCE` |
-| Screen Time / FamilyControls (if `import FamilyControls`/`DeviceActivity`/`ManagedSettings` detected): Distribution entitlement obtained; restrictions only via `FamilyActivityPicker` (opaque tokens never decoded); Settings/Phone/emergency services never shielded; user has a clear remove-restrictions path; privacy policy covers Screen Time data | 1.3 / 5.1.1 | `SOURCE` |
-| HealthKit: data minimization, accuracy disclosure, no advertising use, required purpose strings; medical/health apps display the regulatory status indicator (Spring 2026 requirement) | 5.1.1 / 1.4 | `SOURCE` + `ASC` |
+| Screen Time / FamilyControls (if `import FamilyControls`/`DeviceActivity`/`ManagedSettings` detected): Distribution entitlement obtained; restrictions only via `FamilyActivityPicker` (opaque tokens never decoded); Settings/Phone/emergency services never shielded; user has a clear remove-restrictions path; privacy policy covers Screen Time data | 2.5.1 / 5.1.1 | `SOURCE` |
+| HealthKit: data minimization, accuracy disclosure, no advertising use, required purpose strings | 5.1.1 / 5.1.3 / 1.4.1 | `SOURCE` + `ASC` |
+| An app in the Health & Fitness or Medical category, or with frequent medical information in its age rating, declares in App Store Connect whether it is a regulated medical device, where it is offered in the EEA, the UK or the US (new apps since 2026-03-26, existing ones by early 2027: `https://developer.apple.com/news/?id=nyqbfz1y`) | ASC requirement | `ASC` |
 | Loot boxes: odds/probabilities disclosed | 3.1.1 | `SOURCE` |
 | AI features: personal-data sharing with third-party AI clearly disclosed naming the specific provider (generic "service providers" language is insufficient); explicit permission obtained BEFORE sharing; user can decline AI features without losing core functionality and can revoke consent later; chatbot apps comply with 1.2 even for AI-generated content | 5.1.2(i) / 1.2 | `SOURCE` |
 | UGC (incl. random/anonymous chat — always in-scope for 1.2 regardless of how the feature is framed): filtering, reporting, blocking; the developer, not the platform, is responsible for removing violating content (guideline clarification 2026-02) | 1.2 | `SOURCE` |
 | UGC marketing copy: words framing anonymity as a feature ("anonymous", "no account needed") in description/screenshots/UI strings correlate with vague 1.1 re-rejections on otherwise-clean UGC apps (seen in practice, not confirmed by Apple) | 1.1 | `ASC`, P3 at most |
-| Placeholder content: grep app copy/strings/screenshots for "lorem ipsum", "TODO", "test", "coming soon"; App Store category matches actual functionality (a standalone 2.3 rejection cause) | 2.3 | `SOURCE` + `ASC` |
+| Placeholder content: grep app copy/strings/screenshots for "lorem ipsum", "TODO", "test", "coming soon"; App Store category matches actual functionality | 2.1(a) / 2.3.5 | `SOURCE` + `ASC` |
 | Duplicate/low-effort apps (4.3(b), tightened 2026-06): saturated utility categories (dating, flashlight, sound effects, wallpaper, simple timers, fortune telling) need a meaningfully different/improved experience; low-effort categories (drinking games, Kama Sutra, fart/burp apps) risk Developer Program removal on repeated submission | 4.3(b) | `SOURCE` + `ASC` |
 | Live Activities / Push / Game Center not used for spam, phishing, or unsolicited marketing messages | 4.5.3 | `SOURCE` |
 | EU DMA (if distributing in EU): Notarization required for ALL EU-distributed apps regardless of channel; IAP and external purchase links cannot be mixed in the same storefront; the Core Technology Commission, 5% on digital transactions in apps distributed outside the App Store, has replaced the per-install Core Technology Fee | 3.1.1(a) / DMA addendum | `SOURCE` + `ASC` |

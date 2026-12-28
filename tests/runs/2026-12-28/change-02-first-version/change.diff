@@ -1,0 +1,72 @@
+Search the catalogue while the person types
+
+Until now the search started with Return. It now waits for a pause of 300 ms, and the answer to an older question is dropped.
+
+diff --git a/ReadingList/CatalogueView.swift b/ReadingList/CatalogueView.swift
+index ae95a19..0d268c6 100644
+--- a/ReadingList/CatalogueView.swift
++++ b/ReadingList/CatalogueView.swift
+@@ -5,7 +5,7 @@ struct CatalogueView: View {
+     @State private var query = ""
+     @State private var results: [CatalogueBook]?
+     @State private var failed = false
+-    @State private var running: Task<Void, Never>?
++    @State private var isSearching = false
+ 
+     private let catalogue = Catalogue()
+ 
+@@ -21,7 +21,7 @@ struct CatalogueView: View {
+             }
+         }
+         .overlay {
+-            if running != nil {
++            if isSearching {
+                 ProgressView()
+             } else if failed {
+                 ContentUnavailableView("The catalogue did not answer", systemImage: "wifi.slash")
+@@ -31,23 +31,30 @@ struct CatalogueView: View {
+         }
+         .navigationTitle("Catalogue")
+         .searchable(text: $query, prompt: "Title or author")
+-        .onSubmit(of: .search) { search(query) }
++        .task(id: query) { await search() }
+     }
+ 
+-    private func search(_ text: String) {
+-        running?.cancel()
+-        running = Task {
+-            do {
+-                let found = try await catalogue.search(text)
+-                guard !Task.isCancelled else { return }
+-                results = found
+-                failed = false
+-            } catch {
+-                guard !Task.isCancelled else { return }
+-                results = nil
+-                failed = true
+-            }
+-            running = nil
++    private func search() async {
++        let text = query.trimmingCharacters(in: .whitespaces)
++        guard !text.isEmpty else {
++            show(nil, failed: false)
++            return
++        }
++        do {
++            try await Task.sleep(for: .milliseconds(300))
++            isSearching = true
++            let found = try await catalogue.search(text)
++            try Task.checkCancellation()
++            show(found, failed: false)
++        } catch {
++            // Cancelled means that the next search is already on its way.
++            if !Task.isCancelled { show(nil, failed: true) }
+         }
+     }
++
++    private func show(_ found: [CatalogueBook]?, failed: Bool) {
++        results = found
++        self.failed = failed
++        isSearching = false
++    }
+ }

@@ -1,0 +1,69 @@
+Rename Book.pageCount to Book.pages
+
+The design calls it pages. The file and the server keep the key pageCount, so that stored books and older versions of the app still work.
+
+diff --git a/ReadingList/AddBookView.swift b/ReadingList/AddBookView.swift
+index 923d6b8..dd7c499 100644
+--- a/ReadingList/AddBookView.swift
++++ b/ReadingList/AddBookView.swift
+@@ -56,7 +56,7 @@ struct AddBookView: View {
+ 
+     private func save() {
+         guard let pageCount = Int(pageCount) else { return }
+-        library.save(Book(id: UUID(), title: title, author: author, isbn: isbn.isEmpty ? nil : isbn, pageCount: pageCount))
++        library.save(Book(id: UUID(), title: title, author: author, isbn: isbn.isEmpty ? nil : isbn, pages: pageCount))
+         dismiss()
+     }
+ }
+diff --git a/ReadingList/Book.swift b/ReadingList/Book.swift
+index e3f0f3b..c9a9d9e 100644
+--- a/ReadingList/Book.swift
++++ b/ReadingList/Book.swift
+@@ -5,13 +5,18 @@ struct Book: Codable, Identifiable, Hashable, Sendable {
+     var title: String
+     var author: String
+     var isbn: String?
+-    var pageCount: Int
++    var pages: Int
+     var currentPage = 0
+     var readAt: Date?
+     var changedAt = Date.now
+ 
+-    var isFinished: Bool { pageCount > 0 && currentPage >= pageCount }
+-    var percentRead: Int { pageCount > 0 ? currentPage * 100 / pageCount : 0 }
++    private enum CodingKeys: String, CodingKey {
++        case id, title, author, isbn, currentPage, readAt, changedAt
++        case pages = "pageCount"
++    }
++
++    var isFinished: Bool { pages > 0 && currentPage >= pages }
++    var percentRead: Int { pages > 0 ? currentPage * 100 / pages : 0 }
+ }
+ 
+ struct Note: Codable, Identifiable, Hashable, Sendable {
+diff --git a/ReadingList/BookView.swift b/ReadingList/BookView.swift
+index fa06fcf..057055f 100644
+--- a/ReadingList/BookView.swift
++++ b/ReadingList/BookView.swift
+@@ -10,7 +10,7 @@ struct BookView: View {
+             List {
+                 Section {
+                     LabeledContent("Author", value: book.author)
+-                    Stepper("Page \(book.currentPage) of \(book.pageCount)", value: page(of: book), in: 0...book.pageCount)
++                    Stepper("Page \(book.currentPage) of \(book.pages)", value: page(of: book), in: 0...book.pages)
+                     ProgressView(value: Double(book.percentRead), total: 100)
+                         .accessibilityLabel("Read so far")
+                 }
+diff --git a/ReadingListTests/LibraryTests.swift b/ReadingListTests/LibraryTests.swift
+index 92cb35d..5b5f8c4 100644
+--- a/ReadingListTests/LibraryTests.swift
++++ b/ReadingListTests/LibraryTests.swift
+@@ -5,7 +5,7 @@ import Testing
+ @MainActor
+ struct LibraryTests {
+     private let file = URL.temporaryDirectory.appending(path: "\(UUID()).json")
+-    private let emma = Book(id: UUID(), title: "Emma", author: "Jane Austen", pageCount: 474)
++    private let emma = Book(id: UUID(), title: "Emma", author: "Jane Austen", pages: 474)
+ 
+     @Test func keepsWhatWasSaved() {
+         Library(file: file).save(emma)

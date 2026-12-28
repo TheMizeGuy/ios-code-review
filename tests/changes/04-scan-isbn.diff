@@ -1,0 +1,105 @@
+Scan the ISBN from the back cover
+
+The form gets a button that reads the barcode, so that nobody has to type thirteen digits. It is there only on devices that can scan. Without access to the camera the sheet says what to do.
+
+diff --git a/ReadingList/AddBookView.swift b/ReadingList/AddBookView.swift
+index 923d6b8..85d3437 100644
+--- a/ReadingList/AddBookView.swift
++++ b/ReadingList/AddBookView.swift
+@@ -9,6 +9,7 @@ struct AddBookView: View {
+     @State private var author = ""
+     @State private var pageCount = ""
+     @State private var message: LocalizedStringKey?
++    @State private var isScanning = false
+ 
+     private let catalogue = Catalogue()
+ 
+@@ -20,6 +21,9 @@ struct AddBookView: View {
+                     .autocorrectionDisabled()
+                 Button("Look it up") { Task { await lookUp() } }
+                     .disabled(isbn.isEmpty)
++                if ISBNScanner.isSupported {
++                    Button("Scan the barcode", systemImage: "barcode.viewfinder") { isScanning = true }
++                }
+             } footer: {
+                 if let message { Text(message) }
+             }
+@@ -34,6 +38,13 @@ struct AddBookView: View {
+         .toolbar {
+             Button("Save", action: save).disabled(title.isEmpty || (Int(pageCount) ?? 0) < 1)
+         }
++        .sheet(isPresented: $isScanning) {
++            ISBNScanner { scanned in
++                isbn = scanned
++                isScanning = false
++                Task { await lookUp() }
++            }
++        }
+         .task {
+             if !isbn.isEmpty && title.isEmpty { await lookUp() }
+         }
+diff --git a/ReadingList/ISBNScanner.swift b/ReadingList/ISBNScanner.swift
+new file mode 100644
+index 0000000..4e84253
+--- /dev/null
++++ b/ReadingList/ISBNScanner.swift
+@@ -0,0 +1,59 @@
++import AVFoundation
++import SwiftUI
++import VisionKit
++
++/// Reads the barcode on a back cover.
++struct ISBNScanner: View {
++    let found: (String) -> Void
++
++    @State private var isAllowed: Bool?
++
++    static var isSupported: Bool { DataScannerViewController.isSupported }
++
++    var body: some View {
++        switch isAllowed {
++        case true?:
++            BarcodeCamera(found: found).ignoresSafeArea()
++        case false?:
++            ContentUnavailableView("Scanning needs the camera", systemImage: "camera", description: Text("Allow it in Settings, or type the ISBN."))
++        case nil:
++            ProgressView().task { isAllowed = await AVCaptureDevice.requestAccess(for: .video) }
++        }
++    }
++}
++
++private struct BarcodeCamera: UIViewControllerRepresentable {
++    let found: (String) -> Void
++
++    func makeUIViewController(context: Context) -> DataScannerViewController {
++        let scanner = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.ean13])], isHighlightingEnabled: true)
++        scanner.delegate = context.coordinator
++        return scanner
++    }
++
++    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
++        try? scanner.startScanning()
++    }
++
++    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
++        scanner.stopScanning()
++    }
++
++    func makeCoordinator() -> Coordinator { Coordinator(found: found) }
++
++    @MainActor
++    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
++        private let found: (String) -> Void
++
++        init(found: @escaping (String) -> Void) { self.found = found }
++
++        func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
++            for case .barcode(let code) in items {
++                guard let isbn = code.payloadStringValue, isbn.hasPrefix("978") || isbn.hasPrefix("979") else { continue }
++                scanner.stopScanning()
++                found(isbn)
++                return
++            }
++        }
++    }
++}

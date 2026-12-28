@@ -1,0 +1,57 @@
+Open a book from a link
+
+readinglist://book/<id> opens a book, so that reminders and other apps can point to it. The book's toolbar shares the link.
+
+diff --git a/ReadingList/BookView.swift b/ReadingList/BookView.swift
+index fa06fcf..e697bf2 100644
+--- a/ReadingList/BookView.swift
++++ b/ReadingList/BookView.swift
+@@ -20,6 +20,9 @@ struct BookView: View {
+                 }
+             }
+             .navigationTitle(book.title)
++            .toolbar {
++                ShareLink(item: URL(string: "readinglist://book/\(book.id)")!)
++            }
+         } else {
+             Missing(title: "This book is no longer on this phone")
+         }
+diff --git a/ReadingList/Router.swift b/ReadingList/Router.swift
+index 4e9fa76..deffa10 100644
+--- a/ReadingList/Router.swift
++++ b/ReadingList/Router.swift
+@@ -15,13 +15,16 @@ enum Route: Hashable {
+ final class Router {
+     var path: [Route] = []
+ 
+-    /// readinglist://add?isbn=9780141439518
++    /// readinglist://add?isbn=9780141439518 or readinglist://book/<id>
+     func open(_ url: URL) {
+         guard url.scheme == "readinglist" else { return }
+         switch url.host() {
+         case "add":
+             let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+             path = [.add(isbn: items?.first { $0.name == "isbn" }?.value ?? "")]
++        case "book":
++            guard let id = UUID(uuidString: url.lastPathComponent) else { return }
++            path = [.book(id)]
+         default:
+             break
+         }
+diff --git a/ReadingListTests/RouterTests.swift b/ReadingListTests/RouterTests.swift
+index fdc5018..bd3edfe 100644
+--- a/ReadingListTests/RouterTests.swift
++++ b/ReadingListTests/RouterTests.swift
+@@ -11,6 +11,12 @@ struct RouterTests {
+         #expect(router.path == [.add(isbn: "9780141439518")])
+     }
+ 
++    @Test func opensABook() {
++        let id = UUID()
++        router.open(URL(string: "readinglist://book/\(id)")!)
++        #expect(router.path == [.book(id)])
++    }
++
+     @Test func ignoresOtherLinks() {
+         router.open(URL(string: "https://readinglist.example/add")!)
+         router.open(URL(string: "readinglist://unknown")!)

@@ -5,6 +5,16 @@ All notable changes to this repository will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Corrected guideline numbers, which the reviewer prints with a rejection finding: screenshots that do not show the app are 2.3.3 (was 2.3.7), placeholder content is 2.1(a) and a wrong category 2.3.5 (both were 2.3), health data is 5.1.3 and 1.4.1 beside 5.1.1, and the Screen Time check cites 2.5.1 instead of the Kids Category (1.3).
+- Corrected: a reason code that does not fit defaults shared in an app group is not what Apple's upload error ITMS-91056 reports. The code is still wrong, and the reviewer still says so.
+- Corrected: a health or medical app declares in App Store Connect whether it is a regulated medical device. The check used to ask for an indicator inside the app.
+- New in `tests/`: a small sample app, twelve changes to it (eight with a planted fault, four clean), the answers, two scripts that run and score a review, and the reports of three runs. The reviewer stopped all 24 planted faults and none of the 12 clean changes, after one change that was meant to be clean had been mended: it had found a real fault there. On twelve real changes, judged from the diff alone, it stopped 17 of 32 faults in four runs and no clean change. The text of 0.5.0, measured the same way, stopped 20 of 32, although the reviewer opened only files that are the same in both.
+- The README shows a real report, the test results, what you install and what you type, what the reviewer needs and how long a review takes.
+- Keep notes for the reviewer in your project's `CLAUDE.md` or `AGENTS.md`. The README used to name a file inside the installed plugin, which an update leaves behind.
+- The links for 0.3.0 and 0.2.0 at the end of this file now lead to their commits. Those two versions were never published as releases.
+
 ## 0.5.0 -- 2026-12-22
 
 - The reviewer is about a third of its former length. It judges each changed line, follows it to its callers and tests, and no longer reads every scoped file to the end, writes and tests patches, or repeats findings in count tables. P3 findings take one line each.
@@ -199,6 +209,6 @@ Three upgrades from the standalone-skill architecture:
 3. **Read-only enforcement** — the agent has Read/Grep/Glob/Bash/WebSearch but NOT Edit/Write/Agent. Impossible to "accidentally fix" code mid-review.
 
 [0.3.1]: https://github.com/TheMizeGuy/ios-code-review/releases/tag/v0.3.1
-[0.3.0]: https://github.com/TheMizeGuy/ios-code-review/releases/tag/v0.3.0
-[0.2.0]: https://github.com/TheMizeGuy/ios-code-review/releases/tag/v0.2.0
+[0.3.0]: https://github.com/TheMizeGuy/ios-code-review/commit/ce02b81b2781b4b539605f26f058b34288d68047
+[0.2.0]: https://github.com/TheMizeGuy/ios-code-review/commit/b384b978f16cd56f9032047c6d8b55a671b013ce
 [0.1.0]: https://github.com/TheMizeGuy/ios-code-review/releases/tag/v0.1.0

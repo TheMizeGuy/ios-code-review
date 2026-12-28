@@ -5,7 +5,7 @@ Privacy is one of the two dominant rejection categories and the fastest-growing 
 | Check | Expected | Evidence |
 |---|---|---|
 | Privacy manifest | `PrivacyInfo.xcprivacy` in every target; correct Required Reason API codes for all 5 categories (see reason-code table below) | `SOURCE` |
-| Required Reason API codes | Codes match the ACTUAL usage scope, not just any valid-looking code — wrong-scope codes cause ITMS-91056 even when the manifest parses | `SOURCE` |
+| Required Reason API codes | Codes match the ACTUAL usage scope, not just any valid-looking code. Do not count on the upload check for that: ITMS-91056 is for an empty list, a value of the wrong type or a code from another category (technote TN3181) | `SOURCE` |
 | ATT | `requestTrackingAuthorization` before any tracking; all 4 status cases handled | `SOURCE` |
 | ATT timing/UX | Prompt only fires while `applicationState == .active` (silently dropped from background); `notDetermined` guard before every call (the system dialog shows once per install — re-calls are no-ops); any custom pre-prompt screen doesn't mimic the system dialog or use manipulative language | `SOURCE` |
 | ATT plist string | `NSUserTrackingUsageDescription` present in Info.plist if ATT prompt shown | `SOURCE` |
@@ -26,7 +26,7 @@ Required Reason API reason codes (the 5 categories). These are the common ones; 
 
 | Category | Codes | Scope gotcha |
 |---|---|---|
-| UserDefaults | `CA92.1` (app-private) / `1C8F.1` (App Group shared) / `C56D.1` (third-party SDK only) / `AC6B.1` (MDM managed configuration) | **App-Group UserDefaults access MUST use `1C8F.1`** — using `CA92.1` or `C56D.1` for App-Group access is a documented repeatable cause of ITMS-91056 rejection loops even when the manifest otherwise looks correct |
+| UserDefaults | `CA92.1` (app-private) / `1C8F.1` (App Group shared) / `C56D.1` (third-party SDK only) / `AC6B.1` (MDM managed configuration) | **App-Group UserDefaults access MUST use `1C8F.1`**: `CA92.1` covers only what this app alone can read, and `C56D.1` is for third-party SDKs |
 | File timestamp | `C617.1` (app/group/CloudKit container files) / `3B52.1` (user-granted files) / `DDA9.1` (display to user) | `std::filesystem::exists()` triggers this category via `stat()`; user-selected files need `3B52.1`, not `C617.1` |
 | System boot time | `35F9.1` (elapsed time in-app) / `8FFB.1` (absolute event timestamps) | |
 | Disk space | `E174.1` (check space before writing) / `85F4.1` (display to user) | |

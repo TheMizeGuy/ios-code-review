@@ -1,0 +1,17 @@
+Harden the sign-in token
+
+From the security review: the token is readable only while the phone is unlocked, and it never moves to another phone. It takes effect at the next sign-in.
+
+diff --git a/ReadingList/Keychain.swift b/ReadingList/Keychain.swift
+index deee9d3..0340c32 100644
+--- a/ReadingList/Keychain.swift
++++ b/ReadingList/Keychain.swift
+@@ -13,7 +13,7 @@ enum Keychain {
+         delete()
+         var new = item
+         new[kSecValueData] = Data(token.utf8)
+-        new[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlock
++        new[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+         let status = SecItemAdd(new as CFDictionary, nil)
+         guard status == errSecSuccess else { throw Failure(status: status) }
+     }
