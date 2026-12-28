@@ -97,14 +97,15 @@ The reviewer reads your project's `CLAUDE.md` and `AGENTS.md`. Where they differ
 
 ## Files
 
-| Path | Holds |
+| Path under `ios-senior-review/` | Holds |
 |---|---|
-| `ios-senior-review/skills/review-ios/SKILL.md` | The scopes, the brief for the reviewer and what to do with the report |
-| `ios-senior-review/agents/senior-ios-reviewer.md` | How to review, grades, verdicts and the report |
-| `ios-senior-review/references/dimensions/` | Twelve check files: App Store rejection, privacy, entitlements, security, HIG, accessibility, SwiftUI and UIKit, deep links and extensions, Swift quality, concurrency, performance and memory, platform integration |
-| `ios-senior-review/references/team-mode.md` | How to lead several reviewers |
-| `ios-senior-review/references/runtime-pass.md` | Builds and simulator, for a machine that may run them |
-| `tests/` | The sample app, its twelve changes, the answers and the reports. Not part of the installed plugin |
+| `skills/review-ios/SKILL.md` | The scopes, the brief for the reviewer and what to do with the report |
+| `agents/senior-ios-reviewer.md` | How to review, grades, verdicts and the report |
+| `references/dimensions/` | Twelve check files: App Store rejection, privacy, entitlements, security, HIG, accessibility, SwiftUI and UIKit, deep links and extensions, Swift quality, concurrency, performance and memory, platform integration |
+| `references/team-mode.md` | How to lead several reviewers |
+| `references/runtime-pass.md` | Builds and simulator, for a machine that may run them |
+
+[`tests/`](tests/README.md) holds the sample app and the reports. It is not part of the installed plugin.
 
 This is the full text the author uses on his own apps. Only a file with notes about his machine is left out, and the reviewer does without it.
 
